@@ -1,0 +1,78 @@
+# =====================================================================
+#  MarketIndex
+#  A passive index for player sign shops. MarketIndex never creates or
+#  operates shops itself - it only reads signs written by whatever shop
+#  plugin your server already runs.
+# =====================================================================
+
+# --- Scanning ---
+scan:
+  # Scan a chunk for shop signs when it is loaded.
+  on-chunk-load: true
+  # Delay between a chunk being loaded and it being queued for scanning.
+  chunk-scan-delay-ticks: 40
+  # How many chunks are scanned per server tick (chunk-load queue and /market scan).
+  max-chunks-per-tick: 4
+  # How far (in blocks) MarketIndex looks around a sign for its container.
+  container-search-radius: 1
+  # Worlds that are never indexed.
+  worlds-blacklist: [ "world_nether_backup" ]
+
+# --- Sign formats (regex with named groups) ---
+# Line indexes are 0-3. A sign is accepted as a shop when every configured
+# line pattern of at least one format matches.
+# Supported named groups: owner, amount, buyPrice, sellPrice, item.
+# A line that is not configured matches anything.
+sign-formats:
+  chestshop:
+    line0: "^(?<owner>[A-Za-z0-9_]{3,16})$"
+    line1: "^(?<amount>\\d+)$"
+    line2: "^(?:B (?<buyPrice>[0-9.]+))?\\s*:?\\s*(?:(?<sellPrice>[0-9.]+) S)?$"
+    line3: "^(?<item>.+)$"
+  quickshop-display:
+    line0: "^\\[QuickShop\\]$"
+    line1: "^(?<item>.+)$"
+    line2: "^Fiyat: (?<sellPrice>[0-9.]+)$"
+    line3: "^Stok: (?<amount>\\d+)$"
+
+# --- Item matching ---
+item-matching:
+  # Aliases used when turning the sign text into a Material.
+  aliases:
+    dia: DIAMOND
+    ec: ENDER_CHEST
+  # true  = only the Material has to match (custom model data / names ignored)
+  # false = stacks with a custom name, enchantments or custom model data are not counted
+  ignore-nbt: true
+
+# --- Index / search ---
+index:
+  # Records that were not re-verified for this many days are flagged as unverified
+  # and sorted to the very bottom of search results.
+  stale-after-days: 7
+  # 45 = five rows of a chest GUI (the last row is used for navigation).
+  results-per-page: 45
+  # -1 = unlimited; > 0 only returns shops within that many blocks of the player.
+  max-distance-blocks: -1
+  # false = search results only reveal direction + distance, never exact coordinates.
+  show-coordinates: true
+  # Which number /market price highlights: median | min | average
+  price-metric: median
+
+# --- Want-to-buy orders ---
+wtb:
+  max-active-per-player: 3
+  default-duration-days: 7
+  max-duration-days: 30
+  notify-on-match: true
+  notify-cooldown-minutes: 30
+
+# --- Database ---
+database:
+  # Relative to plugins/MarketIndex/. Changing this needs a server restart.
+  file: "marketindex.db"
+  write-batch-size: 200
+  vacuum-on-startup: false
+
+messages:
+  prefix: "&8[&bMarket&8] &r"

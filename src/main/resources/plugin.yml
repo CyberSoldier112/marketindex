@@ -1,0 +1,26 @@
+name: MarketIndex
+version: '${version}'
+main: tr.marketindex.MarketIndexPlugin
+api-version: '1.21'
+description: Passive index and search engine for player sign shops, with want-to-buy listings.
+author: XenbleDev
+depend: []
+softdepend: []
+
+commands:
+  market:
+    description: Search the player shop index, look up prices and manage want-to-buy orders.
+    aliases: [ mi, shopsearch ]
+    usage: /market help
+    permission: marketindex.use
+
+permissions:
+  marketindex.use:
+    description: Search shops, look up prices and view want-to-buy orders.
+    default: true
+  marketindex.wtb:
+    description: Create and remove want-to-buy orders.
+    default: true
+  marketindex.admin:
+    description: Manual scans, purging stale records and reloading the configuration.
+    default: op
